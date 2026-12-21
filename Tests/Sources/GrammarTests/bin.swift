@@ -147,6 +147,36 @@ struct GrammarTests {
                     try Expect.equal(actual.queries, expected.queries, "stable highlight queries")
                 }
             }
+            Test("balanced_blocks_are_validated_and_lowered_for_tree_sitter") {
+                func language(_ pattern: Grammar.Pattern) throws -> Grammar.Language {
+                    try Grammar.Language(
+                        name: "blocks",
+                        start: "source_file",
+                        productions: [.init(name: "source_file", expression: .repeat0(.symbol(.terminal("text"))))],
+                        terminals: [.init(name: "text", pattern: pattern)]
+                    )
+                }
+
+                let text = Grammar.Pattern.balanced(prefix: "details", open: "{", close: "}")
+                let json = try GrammarTreeSitter.emit(language(text)).grammarJSON
+                try Expect.true(json.contains("\"PATTERN\""), "lowered to a pattern")
+
+                let approximation = try NSRegularExpression(pattern: "^" + (text.approximated() ?? "") + "$")
+                func accepts(_ source: String) -> Bool {
+                    approximation.firstMatch(in: source, range: NSRange(source.startIndex..., in: source)) != nil
+                }
+                try Expect.true(accepts("details { a {b {c}} }"), "three levels of nesting")
+                try Expect.true(!accepts("details { a } }"), "one close too many")
+                try Expect.true(!accepts("details { a "), "unterminated")
+
+                for invalid in [
+                    Grammar.Pattern.balanced(prefix: "", open: "{", close: "}"),
+                    .balanced(prefix: "x", open: "{", close: "{"),
+                    .balanced(prefix: "x", open: "{{", close: "}}"),
+                ] {
+                    try Expect.throwsError("invalid balanced pattern") { _ = try language(invalid) }
+                }
+            }
             Test("tree_sitter_end_to_end") {
                 try TreeSitterConformance.run()
             }

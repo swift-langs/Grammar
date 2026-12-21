@@ -43,6 +43,11 @@ enum Analyzer {
                 guard !value.isEmpty else {
                     throw Grammar.Error.invalid_expression(terminal.name)
                 }
+            case .balanced(let prefix, let open, let close):
+                guard !prefix.isEmpty, open.unicodeScalars.count == 1,
+                      close.unicodeScalars.count == 1, open != close else {
+                    throw Grammar.Error.invalid_expression(terminal.name)
+                }
             }
         }
 

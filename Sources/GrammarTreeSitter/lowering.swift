@@ -77,6 +77,8 @@ enum TreeSitterLowering {
             content = .object(["type": .string("STRING"), "value": .string(value)])
         case .regex(let value):
             content = .object(["type": .string("PATTERN"), "value": .string(value)])
+        case .balanced:
+            content = .object(["type": .string("PATTERN"), "value": .string(terminal.pattern.approximated() ?? "")])
         }
         let prioritized: JSONValue
         if terminal.lexicalPriority == 0 {

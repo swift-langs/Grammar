@@ -1,10 +1,10 @@
 {
-  "originHash" : "241bbe015185f1d87e2d8de183262fe9c29d79e235dcf8ece167f41068a8c98f",
+  "originHash" : "fd48f1193e13f09bf52c2b39add7b3a3def97d737e35bc70c075f248c01e7dc5",
   "pins" : [
     {
       "identity" : "dsl",
       "kind" : "remoteSourceControl",
-      "location" : "https://github.com/swift-dsl/DSL.git",
+      "location" : "https://github.com/leviouwendijk/DSL.git",
       "state" : {
         "branch" : "master",
         "revision" : "14b60217f2e8d6c94e9869ec6f81697aa416c55d"
