@@ -31,6 +31,7 @@ let package = Package(
             dependencies: [
                 .product(name: "Errors", package: "Errors"),
                 .product(name: "Grammar", package: "Grammar"),
+                .product(name: "GrammarPrimitives", package: "Grammar"),
                 .product(name: "GrammarTreeSitter", package: "Grammar"),
                 .product(name: "Testing", package: "Testing")
             ]

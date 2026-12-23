@@ -13,6 +13,10 @@ let package = Package(
             targets: ["Grammar"]
         ),
         .library(
+            name: "GrammarPrimitives",
+            targets: ["GrammarPrimitives"]
+        ),
+        .library(
             name: "GrammarTreeSitter",
             targets: ["GrammarTreeSitter"]
         ),
@@ -38,6 +42,11 @@ let package = Package(
                 .product(name: "Errors", package: "Errors"),
                 .product(name: "Primitives", package: "Primitives")
             ]
+        ),
+        // tokens and shapes many languages share
+        .target(
+            name: "GrammarPrimitives",
+            dependencies: ["Grammar"]
         ),
         .target(
             name: "GrammarTreeSitter",
