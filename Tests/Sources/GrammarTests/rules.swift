@@ -127,21 +127,21 @@ enum RuleTests {
 
     static func shapes() throws {
         let item = Grammar.Terminal("item", .regex("[a-z]+"))
-        func expression(_ block: Grammar.Block) -> Grammar.Expression { block.rule.production.expression }
+        func expression(_ block: Grammar.Block) throws -> Grammar.Expression { try block.rule.production().expression }
         let symbol = Grammar.Expression.symbol(.terminal("item"))
 
         try Expect.equal(
-            expression(.init("point", keyword: "at", enclosure: .parentheses, order: .declared) { item; ","; item }),
+            try expression(.init("point", keyword: "at", enclosure: .parentheses, order: .declared) { item; ","; item }),
             .sequence([.literal("at"), .literal("("), symbol, .literal(","), symbol, .literal(")")]),
             "keyword, enclosure and declared order"
         )
         try Expect.equal(
-            expression(.init("one") { item }),
+            try expression(.init("one") { item }),
             .sequence([.literal("one"), .literal("{"), .repeat0(symbol), .literal("}")]),
             "a single member is not a choice"
         )
         try Expect.equal(
-            expression(.init("empty") {}),
+            try expression(.init("empty") {}),
             .sequence([.literal("empty"), .literal("{"), .literal("}")]),
             "no members"
         )
@@ -151,13 +151,13 @@ enum RuleTests {
             for word in ["a", "b"] { word }
         }
         try Expect.equal(
-            mixed.production.expression,
+            try mixed.production().expression,
             .sequence([
                 .literal("raw"), .repeat1(.sequence([.literal(","), symbol])), .literal("a"), .literal("b")
             ]),
             "plain expressions, groups and loops"
         )
-        try Expect.equal(Grammar.Rule("nothing") {}.production.expression, .blank, "an empty body")
+        try Expect.equal(try Grammar.Rule("nothing") {}.production().expression, .blank, "an empty body")
     }
 
     static func names() throws {

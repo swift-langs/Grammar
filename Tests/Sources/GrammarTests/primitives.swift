@@ -51,7 +51,7 @@ enum PrimitiveTests {
         let operand = Grammar.Expression.symbol(.terminal("number"))
         let sum = Grammar.Infix("sum", of: number, operators: ["+", "-"])
         try Expect.equal(
-            sum.rule.production.expression,
+            try sum.rule.production().expression,
             .sequence([
                 operand,
                 .repeat0(.sequence([
@@ -65,7 +65,7 @@ enum PrimitiveTests {
             Grammar.assignment("total", sum.field("value"))
         }.terminated(by: ";")
         try Expect.equal(
-            binding.production.expression,
+            try binding.production().expression,
             .sequence([.literal("total"), .literal("="), .field("value", .symbol(.production("sum"))), .literal(";")]),
             "assignment"
         )

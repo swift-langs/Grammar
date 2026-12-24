@@ -16,6 +16,7 @@ extension Grammar.Error:
         case .invalid_expression: return "invalid_expression"
         case .nullable_repetition: return "nullable_repetition"
         case .invalid_highlight: return "invalid_highlight"
+        case .invalid_count: return "invalid_count"
         }
     }
 
@@ -55,6 +56,12 @@ extension Grammar.Error:
                 message: "A highlight rule does not fit the grammar.",
                 reason: detail
             )
+        case .invalid_count(let detail):
+            return .init(
+                message: "A count does not fit its production.",
+                reason: detail,
+                recoverySuggestion: "Count a part with one field, or a rule or terminal."
+            )
         }
     }
 
@@ -64,7 +71,7 @@ extension Grammar.Error:
             return [.init(key: "grammar.symbol", value: name)]
         case .undefined_symbol(let symbol):
             return [.init(key: "grammar.symbol", value: symbol.name)]
-        case .invalid_expression, .nullable_repetition, .invalid_highlight:
+        case .invalid_expression, .nullable_repetition, .invalid_highlight, .invalid_count:
             return []
         }
     }

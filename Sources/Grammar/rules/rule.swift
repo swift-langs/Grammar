@@ -59,10 +59,17 @@ public extension Grammar {
         }
 
         /// The rule in the model, for a language still written as a list of productions.
-        public var production: Production { production(of: body.make()) }
+        /// Throws when a part is counted that can't be.
+        public func production() throws -> Production { try production(of: body.make()) }
 
-        func production(of fragment: Fragment) -> Production {
-            .init(name: name, expression: fragment.expression, visibility: visibility, role: role)
+        func production(of fragment: Fragment) throws -> Production {
+            let counts = try fragment.counts.map { count in
+                guard let member = count.member else {
+                    throw Grammar.Error.invalid_count("\(name): \(count.label ?? "a part") has no single field, rule or terminal")
+                }
+                return Count(member, label: count.label, minimum: count.minimum, maximum: count.maximum)
+            }
+            return .init(name: name, expression: fragment.expression, visibility: visibility, role: role, counts: counts)
         }
     }
 }

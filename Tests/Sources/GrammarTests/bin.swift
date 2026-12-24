@@ -180,6 +180,8 @@ struct GrammarTests {
             Test("rules_make_the_same_language_as_productions") { try RuleTests.fromRules() }
             Test("blocks_lists_and_groups_lower_to_plain_expressions") { try RuleTests.shapes() }
             Test("one_name_is_one_definition") { try RuleTests.names() }
+            Test("counts_are_kept_and_change_nothing_else") { try CountTests.kept() }
+            Test("a_part_without_one_member_cannot_be_counted") { try CountTests.refused() }
             Test("primitive_tokens_accept_what_they_say") { try PrimitiveTests.tokens() }
             Test("primitive_shapes_and_highlights") { try PrimitiveTests.shapes() }
             Test("tree_sitter_end_to_end") {

@@ -13,6 +13,8 @@ public extension Grammar {
         public let terminals: [Terminal]
         /// Fields that are highlighted wherever this fragment ends up.
         public let roles: [FieldRole]
+        /// How often parts may occur in the rule this fragment ends up in.
+        public let counts: [Counted]
 
         public struct FieldRole: Sendable, Equatable {
             public let field: String
@@ -23,19 +25,21 @@ public extension Grammar {
             _ expression: Expression,
             rules: [Rule] = [],
             terminals: [Terminal] = [],
-            roles: [FieldRole] = []
+            roles: [FieldRole] = [],
+            counts: [Counted] = []
         ) {
             self.expression = expression
             self.rules = rules
             self.terminals = terminals
             self.roles = roles
+            self.counts = counts
         }
 
         public var fragment: Fragment { self }
 
         /// The same definitions around another expression.
         func with(_ expression: Expression) -> Self {
-            Self(expression, rules: rules, terminals: terminals, roles: roles)
+            Self(expression, rules: rules, terminals: terminals, roles: roles, counts: counts)
         }
 
         /// One after the other. A sequence inside a sequence is written out; nothing is `blank`.
@@ -58,7 +62,8 @@ public extension Grammar {
                 expression,
                 rules: parts.flatMap(\.rules),
                 terminals: parts.flatMap(\.terminals),
-                roles: parts.flatMap(\.roles)
+                roles: parts.flatMap(\.roles),
+                counts: parts.flatMap(\.counts)
             )
         }
     }
@@ -100,7 +105,8 @@ public extension Grammar.Composable {
             .field(name, own.expression),
             rules: own.rules,
             terminals: own.terminals,
-            roles: own.roles + (role.map { [.init(field: name, role: $0)] } ?? [])
+            roles: own.roles + (role.map { [.init(field: name, role: $0)] } ?? []),
+            counts: own.counts
         )
     }
 

@@ -92,7 +92,7 @@ private struct Collector {
             kept.append(rule.body)
 
             let fragment = rule.body.make()
-            let production = rule.production(of: fragment)
+            let production = try rule.production(of: fragment)
             if let known {
                 guard known == production else {
                     throw Grammar.Error.duplicate_symbol(rule.name)

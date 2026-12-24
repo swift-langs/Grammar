@@ -15,6 +15,7 @@ public extension Grammar {
         case invalid_expression(String)
         case nullable_repetition
         case invalid_highlight(String)
+        case invalid_count(String)
     }
 }
 
@@ -63,6 +64,9 @@ enum Analyzer {
         let terminalNames = Set(language.terminals.map(\.name))
         let expressions = language.productions.map(\.expression) + language.extras
         try HighlightAnalysis.check(language)
+        for production in language.productions {
+            try CountAnalysis.check(production)
+        }
 
         for expression in expressions {
             try check(
