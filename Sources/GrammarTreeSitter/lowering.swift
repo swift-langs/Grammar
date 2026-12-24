@@ -67,6 +67,8 @@ enum TreeSitterLowering {
                 "value": .int(value),
                 "content": rule(expression, names: names)
             ])
+        case .statements:
+            return rule(expression.plain, names: names)
         }
     }
 

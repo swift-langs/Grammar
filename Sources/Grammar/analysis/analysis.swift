@@ -199,12 +199,14 @@ enum Analyzer {
                 throw Grammar.Error.invalid_name(name)
             }
             try check(child, productions: productions, terminals: terminals)
+        case .statements:
+            try check(expression.plain, productions: productions, terminals: terminals)
         }
     }
 
     private static func isNullable(_ expression: Grammar.Expression, nullable: Set<String>) -> Bool {
         switch expression {
-        case .blank, .optional, .repeat0:
+        case .blank, .optional, .repeat0, .statements:
             true
         case .literal, .pattern, .symbol(.terminal):
             false
@@ -235,6 +237,9 @@ enum Analyzer {
             }
         case .optional(let child), .field(_, let child), .precedence(_, _, let child):
             try checkRepetition(child, nullable: nullable)
+        case .statements(let child, _):
+            // Not the plain form: with its separator, a statement of nothing would seem allowed.
+            try checkRepetition(.repeat0(child), nullable: nullable)
         default:
             break
         }
@@ -247,6 +252,8 @@ enum Analyzer {
         case .sequence(let children), .choice(let children):
             children.reduce(into: Set<String>()) { $0.formUnion(references($1)) }
         case .optional(let child), .repeat0(let child), .repeat1(let child), .field(_, let child), .precedence(_, _, let child):
+            references(child)
+        case .statements(let child, _):
             references(child)
         default:
             []
@@ -277,6 +284,9 @@ enum Analyzer {
             }
 
         case .optional(let child), .repeat0(let child), .repeat1(let child), .field(_, let child), .precedence(_, _, let child):
+            return firstReferences(child, nullable: nullable)
+
+        case .statements(let child, _):
             return firstReferences(child, nullable: nullable)
 
         default:

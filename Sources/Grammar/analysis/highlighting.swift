@@ -95,6 +95,8 @@ enum HighlightAnalysis {
         case .optional(let child), .repeat0(let child), .repeat1(let child),
              .field(_, let child), .precedence(_, _, let child):
             return contains(child, where: predicate)
+        case .statements:
+            return contains(expression.plain, where: predicate)
         default:
             return false
         }

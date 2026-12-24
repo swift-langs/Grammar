@@ -27,6 +27,8 @@ extension Grammar.Expression {
             return children.contains { $0.holds(member) }
         case .optional(let child), .repeat0(let child), .repeat1(let child), .precedence(_, _, let child):
             return child.holds(member)
+        case .statements(let child, _):
+            return child.holds(member)
         case .blank, .literal, .pattern:
             return false
         }
@@ -62,7 +64,7 @@ extension Grammar.Expression {
             return children.dropFirst().reduce(first.certainMembers) { $0.intersection($1.certainMembers) }
         case .precedence(_, _, let child):
             return child.certainMembers
-        case .blank, .literal, .pattern, .optional, .repeat0, .repeat1:
+        case .blank, .literal, .pattern, .optional, .repeat0, .repeat1, .statements:
             return []
         }
     }
@@ -74,7 +76,7 @@ extension Grammar.Expression {
         case .field(_, let child), .precedence(_, _, let child): child.isSingle
         case .choice(let children): children.allSatisfy(\.isSingle)
         case .sequence(let children): children.count == 1 && children[0].isSingle
-        case .blank, .optional, .repeat0, .repeat1: false
+        case .blank, .optional, .repeat0, .repeat1, .statements: false
         }
     }
 }

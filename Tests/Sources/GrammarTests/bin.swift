@@ -182,6 +182,8 @@ struct GrammarTests {
             Test("one_name_is_one_definition") { try RuleTests.names() }
             Test("counts_are_kept_and_change_nothing_else") { try CountTests.kept() }
             Test("a_part_without_one_member_cannot_be_counted") { try CountTests.refused() }
+            Test("statements_lower_to_an_optional_separator") { try StatementTests.shape() }
+            Test("statements_refuse_nothing_and_empty_separators") { try StatementTests.refused() }
             Test("primitive_tokens_accept_what_they_say") { try PrimitiveTests.tokens() }
             Test("primitive_shapes_and_highlights") { try PrimitiveTests.shapes() }
             Test("tree_sitter_end_to_end") {

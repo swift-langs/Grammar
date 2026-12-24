@@ -9,6 +9,8 @@ public extension Grammar {
         public enum Order: Sendable {
             /// Any of the members, any number of times.
             case any
+            /// Any of the members, any number of times, with a newline or a separator between them.
+            case statements(separators: [String] = [";"])
             /// The members once each, as written.
             case declared
         }
@@ -31,6 +33,8 @@ public extension Grammar {
                 let body: [Fragment]
                 switch order {
                 case .any: body = members.isEmpty ? [] : [Fragment.choice(members).many()]
+                case .statements(let separators):
+                    body = members.isEmpty ? [] : [Fragment.choice(members).statements(separators: separators)]
                 case .declared: body = members
                 }
                 return .sequence(

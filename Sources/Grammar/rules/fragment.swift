@@ -98,6 +98,13 @@ public extension Grammar.Composable {
     /// One or more.
     func some() -> Grammar.Fragment { fragment.with(.repeat1(fragment.expression)) }
 
+    /// Zero or more, each on a line of its own or with a separator before the next:
+    /// `{ a = 1; b = 2 }`. The native parser requires that; Tree-sitter accepts the separator and
+    /// doesn't miss it.
+    func statements(separators: [String] = [";"]) -> Grammar.Fragment {
+        fragment.with(.statements(fragment.expression, separators: separators))
+    }
+
     /// Names this part in the parsed tree; `role` highlights it.
     func field(_ name: String, role: String? = nil) -> Grammar.Fragment {
         let own = fragment
