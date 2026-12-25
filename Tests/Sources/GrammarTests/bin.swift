@@ -6,7 +6,7 @@ import Testing
 
 @main
 struct GrammarTests {
-    static func main() async throws {
+    static func main() async {
         let suite = TestSuite("grammar") {
             Test("recursive_grammar_analysis") {
                 let language = try ArithmeticGrammar.language()
@@ -190,20 +190,10 @@ struct GrammarTests {
                 try TreeSitterConformance.run()
             }
         }
-        let reporter = PlainTextTestReporter(
-            verbose: true,
-            output: ClosureTestTextOutput { text in
-                print(text, terminator: "")
-            }
-        )
-        let result = await TestRunner.run(suite, sink: reporter)
-        guard result.failureCount == 0 else {
-            throw Failure.test_failures(result.failureCount)
-        }
+        await TestCLI.run(suite)
     }
 
     enum Failure: Swift.Error {
-        case test_failures(Int)
         case unexpected_acceptance
     }
 }
